@@ -1,0 +1,75 @@
+name: Monthly Content Generation
+
+on:
+  schedule:
+    # 1st of month, 13:00 UTC (≈ 8-9am ET depending on DST)
+    - cron: '0 13 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      READYLINKS_COMPANY_NAME: ${{ vars.READYLINKS_COMPANY_NAME }}
+      READYLINKS_PRIMARY_PRODUCT: ${{ vars.READYLINKS_PRIMARY_PRODUCT }}
+      READYLINKS_TARGET_AUDIENCE: ${{ vars.READYLINKS_TARGET_AUDIENCE }}
+      READYLINKS_BRAND_VOICE: ${{ vars.READYLINKS_BRAND_VOICE }}
+      READYLINKS_POSITIONING: ${{ vars.READYLINKS_POSITIONING }}
+      READYLINKS_VERTICALS: ${{ vars.READYLINKS_VERTICALS }}
+      READYLINKS_VERTICAL_DETAILS: ${{ vars.READYLINKS_VERTICAL_DETAILS }}
+      READYLINKS_MAJOR_COMPETITORS: ${{ vars.READYLINKS_MAJOR_COMPETITORS }}
+      READYLINKS_KEY_METRIC: ${{ vars.READYLINKS_KEY_METRIC }}
+      READYLINKS_VALUE_PROPS: ${{ vars.READYLINKS_VALUE_PROPS }}
+      READYLINKS_PAIN_POINTS: ${{ vars.READYLINKS_PAIN_POINTS }}
+      READYLINKS_SOLUTION_STORY: ${{ vars.READYLINKS_SOLUTION_STORY }}
+      LINKEDIN_POST_LENGTH: ${{ vars.LINKEDIN_POST_LENGTH }}
+      LINKEDIN_OPTIMAL_TIMES: ${{ vars.LINKEDIN_OPTIMAL_TIMES }}
+      LINKEDIN_CTA_FOCUS: ${{ vars.LINKEDIN_CTA_FOCUS }}
+      LINKEDIN_HASHTAG_COUNT: ${{ vars.LINKEDIN_HASHTAG_COUNT }}
+      CONTENT_PILLAR_1_NAME: ${{ vars.CONTENT_PILLAR_1_NAME }}
+      CONTENT_PILLAR_1_PERCENT: ${{ vars.CONTENT_PILLAR_1_PERCENT }}
+      CONTENT_PILLAR_1_TOPICS: ${{ vars.CONTENT_PILLAR_1_TOPICS }}
+      CONTENT_PILLAR_2_NAME: ${{ vars.CONTENT_PILLAR_2_NAME }}
+      CONTENT_PILLAR_2_PERCENT: ${{ vars.CONTENT_PILLAR_2_PERCENT }}
+      CONTENT_PILLAR_2_TOPICS: ${{ vars.CONTENT_PILLAR_2_TOPICS }}
+      CONTENT_PILLAR_3_NAME: ${{ vars.CONTENT_PILLAR_3_NAME }}
+      CONTENT_PILLAR_3_PERCENT: ${{ vars.CONTENT_PILLAR_3_PERCENT }}
+      CONTENT_PILLAR_3_TOPICS: ${{ vars.CONTENT_PILLAR_3_TOPICS }}
+      CONTENT_PILLAR_4_NAME: ${{ vars.CONTENT_PILLAR_4_NAME }}
+      CONTENT_PILLAR_4_PERCENT: ${{ vars.CONTENT_PILLAR_4_PERCENT }}
+      CONTENT_PILLAR_4_TOPICS: ${{ vars.CONTENT_PILLAR_4_TOPICS }}
+      HOOK_TYPE_CURIOSITY: ${{ vars.HOOK_TYPE_CURIOSITY }}
+      HOOK_TYPE_STORY: ${{ vars.HOOK_TYPE_STORY }}
+      HOOK_TYPE_VALUE: ${{ vars.HOOK_TYPE_VALUE }}
+      HOOK_TYPE_CONTRARIAN: ${{ vars.HOOK_TYPE_CONTRARIAN }}
+      TONE_AUTHORITY: ${{ vars.TONE_AUTHORITY }}
+      TONE_ACCESSIBILITY: ${{ vars.TONE_ACCESSIBILITY }}
+      TONE_FOCUS: ${{ vars.TONE_FOCUS }}
+      TONE_AVOID: ${{ vars.TONE_AVOID }}
+      CUSTOMER_ANONYMIZATION: ${{ vars.CUSTOMER_ANONYMIZATION }}
+      CUSTOMER_CASINO_SCALE: ${{ vars.CUSTOMER_CASINO_SCALE }}
+      CUSTOMER_CASINO_BENEFIT: ${{ vars.CUSTOMER_CASINO_BENEFIT }}
+      CUSTOMER_TELECOM_DESCRIPTION: ${{ vars.CUSTOMER_TELECOM_DESCRIPTION }}
+      CUSTOMER_HOSPITALITY_DESCRIPTION: ${{ vars.CUSTOMER_HOSPITALITY_DESCRIPTION }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.generate_monthly_posts
+      - name: Commit posts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/posts/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(content): monthly post generation for $(date +%Y-%m)"
+            git push
+          fi

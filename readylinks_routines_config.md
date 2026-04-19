@@ -1,7 +1,22 @@
 # ReadyLinks LinkedIn Automation Routines
-## Complete Setup Guide for Claude Routines
 
 This system automates the entire LinkedIn content generation, scheduling, and performance tracking pipeline for ReadyLinks brand awareness and thought leadership.
+
+## HOW THE ROUTINES EXECUTE
+
+These routines run as **GitHub Actions cron workflows** against the Python scripts in `scripts/`. Variables are injected from GitHub Secrets (just `ANTHROPIC_API_KEY`) and GitHub Variables (all the strategy text) — **there is no `.env` file**, and this is not a "Claude Routines" product. See `readylinks_quick_start.md` for the short setup.
+
+**Current state: content generation only.** The monthly content workflow produces a markdown file of ready-to-post content each month; you copy each post into LinkedIn by hand. Automated publishing, analytics, and post-performance routines are deferred until the LinkedIn app gets Marketing Developer Platform approval.
+
+| Routine | Workflow | Script | Prompt file | Status |
+|---------|----------|--------|-------------|--------|
+| 1. Monthly Content Generation | `.github/workflows/monthly-content-gen.yml` | `scripts/generate_monthly_posts.py` | `scripts/prompts/monthly_content_generation.md` | Active |
+| 6. Competitive Content Monitor | `.github/workflows/competitive-monitor.yml` | `scripts/competitive_monitor.py` | `scripts/prompts/competitive_content_monitor.md` | Active |
+| Publish scheduled posts | — | — | — | Deferred (needs `w_organization_social`) |
+| 3. Weekly Engagement Tracker | — | — | `scripts/prompts/weekly_engagement_tracker.md` (reference only) | Deferred (needs `r_organization_social`) |
+| Routines 4, 5, 7, 8, 9, 10 | — | — | — | Not wired; prompts below are reference copies |
+
+The prompts shown in the routine sections below are **authoritative human-readable copies**. The active executable versions live in `scripts/prompts/` with `{{VAR}}` interpolation already in place.
 
 ---
 

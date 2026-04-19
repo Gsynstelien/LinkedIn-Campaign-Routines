@@ -1,5 +1,24 @@
-# ReadyLinks Claude Routines - Environment Variables
-## Copy and paste these into your Claude Routines environment variables section
+# ReadyLinks LinkedIn Automation - Environment Variables
+
+> **This repo has no `.env` file.** All variables are injected by GitHub Actions at runtime. Sensitive tokens go in **Secrets**, non-sensitive strategy text goes in **Variables**. Scripts read them via `os.environ`.
+>
+> **Current scope: content generation only.** Posts are generated as markdown and committed to `output/posts/`; you copy-paste into LinkedIn manually. The LinkedIn API auto-posting path is deferred until the developer app gets Marketing Developer Platform approval.
+
+---
+
+## REQUIRED SECRET — GitHub **Secrets** tab
+
+Settings → Secrets and variables → Actions → **Secrets** tab. Never commit.
+
+- `ANTHROPIC_API_KEY` — for content generation via Claude.
+
+That's the only secret this repo currently needs.
+
+---
+
+## STRATEGY CONTEXT — GitHub **Variables** (non-sensitive)
+
+Everything below this line goes under the **Variables** tab (same settings page, different tab). These are visible without rotation and are what the content prompts interpolate.
 
 ### CORE COMPANY CONTEXT
 READYLINKS_COMPANY_NAME="ReadyLinks"
@@ -126,34 +145,10 @@ CUSTOMER_HOSPITALITY_DESCRIPTION="Multi-property hospitality group with 20+ loca
 
 ## INSTRUCTIONS FOR SETUP
 
-### Step 1: Copy All Variables
-Copy all variables above exactly as written (including the = signs and quotes)
-
-### Step 2: Paste into Claude Routines
-In Claude Routines settings:
-1. Go to "Environment Variables"
-2. Paste all variables
-3. Claude Routines will parse them automatically
-
-### Step 3: Create Routines
-For each routine (1-10) in the main guide:
-1. Create new routine
-2. Name it (e.g., "ReadyLinks - Monthly Content Generation")
-3. Set trigger/schedule
-4. Copy prompt from main guide
-5. Enable environment variables checkbox
-
-### Step 4: Test First Routine
-Run Routine 1 (Monthly Content Generation) to test:
-- Variables load correctly
-- Prompt executes
-- Output format is correct
-
-### Step 5: Connect Data Flow
-After Routine 1 runs:
-- Copy output posts
-- Run Routine 2 to export calendar
-- Schedule posts in Buffer
+1. `gh secret set ANTHROPIC_API_KEY --body "<your key>"`
+2. Paste every variable in this file's STRATEGY CONTEXT section into Settings → Secrets and variables → Actions → **Variables** tab (one at a time, using the variable name as the key and the quoted string as the value — drop the outer quotes).
+3. `gh workflow run monthly-content-gen.yml` — generates the first month of posts and commits them to `output/posts/`.
+4. Open the generated file and copy each fenced block into LinkedIn by hand.
 
 ---
 

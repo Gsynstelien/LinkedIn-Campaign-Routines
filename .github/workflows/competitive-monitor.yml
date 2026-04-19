@@ -1,0 +1,44 @@
+name: Competitive Content Monitor
+
+on:
+  schedule:
+    # Fridays 15:00 UTC = 10am ET (DST) / 11am ET (standard)
+    - cron: '0 15 * * 5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      READYLINKS_COMPANY_NAME: ${{ vars.READYLINKS_COMPANY_NAME }}
+      READYLINKS_POSITIONING: ${{ vars.READYLINKS_POSITIONING }}
+      READYLINKS_VERTICALS: ${{ vars.READYLINKS_VERTICALS }}
+      READYLINKS_SOLUTION_STORY: ${{ vars.READYLINKS_SOLUTION_STORY }}
+      READYLINKS_MAJOR_COMPETITORS: ${{ vars.READYLINKS_MAJOR_COMPETITORS }}
+      HOOK_TYPE_CONTRARIAN: ${{ vars.HOOK_TYPE_CONTRARIAN }}
+      CONTENT_PILLAR_1_NAME: ${{ vars.CONTENT_PILLAR_1_NAME }}
+      CONTENT_PILLAR_2_NAME: ${{ vars.CONTENT_PILLAR_2_NAME }}
+      CONTENT_PILLAR_3_NAME: ${{ vars.CONTENT_PILLAR_3_NAME }}
+      CONTENT_PILLAR_4_NAME: ${{ vars.CONTENT_PILLAR_4_NAME }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.competitive_monitor
+      - name: Commit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/reports/
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore(report): competitive monitor $(date +%F)"
+            git push
+          fi
